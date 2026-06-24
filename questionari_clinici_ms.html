@@ -1,0 +1,1471 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Questionari Clinici — Studio SM</title>
+<style>
+  /* ── TOKENS ── */
+  :root {
+    --bg:        #F7F8FA;
+    --surface:   #FFFFFF;
+    --border:    #DDE2EA;
+    --accent:    #1A5276;
+    --accent2:   #2980B9;
+    --success:   #1E8449;
+    --warn:      #C0392B;
+    --text:      #1C2833;
+    --muted:     #6B7A90;
+    --radius:    10px;
+    --shadow:    0 2px 12px rgba(26,82,118,.08);
+    --font:      'Segoe UI', system-ui, -apple-system, sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--accent);
+    color: #fff;
+    padding: 20px 32px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,.18);
+  }
+  header .logo {
+    width: 38px; height: 38px;
+    background: rgba(255,255,255,.18);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+  header h1 { font-size: 1.15rem; font-weight: 600; letter-spacing: .02em; }
+  header p  { font-size: .8rem; opacity: .75; margin-top: 2px; }
+
+  /* ── PROGRESS BAR ── */
+  #progress-bar-wrap {
+    background: rgba(255,255,255,.18);
+    height: 4px;
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+  }
+  #progress-bar {
+    height: 100%;
+    background: #5DADE2;
+    transition: width .4s ease;
+    width: 0%;
+  }
+
+  /* ── MAIN ── */
+  main {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 32px 16px 80px;
+  }
+
+  /* ── STEPS / NAV ── */
+  #step-nav {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 28px;
+  }
+  .step-btn {
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    font-size: .8rem;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all .2s;
+    font-family: var(--font);
+  }
+  .step-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    font-weight: 600;
+  }
+  .step-btn.done {
+    background: #EAF4EC;
+    border-color: #A9DFBF;
+    color: var(--success);
+  }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 28px 32px;
+    margin-bottom: 20px;
+  }
+  .card-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 4px;
+    letter-spacing: .01em;
+  }
+  .card-sub {
+    font-size: .85rem;
+    color: var(--muted);
+    margin-bottom: 20px;
+    line-height: 1.5;
+  }
+
+  /* ── PATIENT INFO ── */
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  @media (max-width: 600px) { .info-grid { grid-template-columns: 1fr; } }
+  .info-field label {
+    display: block;
+    font-size: .8rem;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 5px;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+  }
+  .info-field input, .info-field select {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 7px;
+    font-size: .92rem;
+    font-family: var(--font);
+    color: var(--text);
+    background: var(--bg);
+    transition: border-color .2s;
+    outline: none;
+  }
+  .info-field input:focus, .info-field select:focus {
+    border-color: var(--accent2);
+    background: #fff;
+  }
+
+  /* ── QUESTION BLOCK ── */
+  .q-block {
+    margin-bottom: 22px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .q-block:last-child { border-bottom: none; margin-bottom: 0; }
+  .q-num {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    font-size: .7rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 7px;
+    letter-spacing: .05em;
+  }
+  .q-text {
+    font-size: .95rem;
+    line-height: 1.55;
+    margin-bottom: 12px;
+    color: var(--text);
+  }
+  .options-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .options-list.horizontal {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .opt-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all .15s;
+    background: var(--bg);
+    font-size: .9rem;
+    line-height: 1.4;
+  }
+  .opt-label:hover { border-color: var(--accent2); background: #EBF5FB; }
+  .opt-label input[type="radio"] {
+    margin-top: 2px;
+    accent-color: var(--accent);
+    flex-shrink: 0;
+  }
+  .opt-label.selected {
+    border-color: var(--accent);
+    background: #EBF5FB;
+    font-weight: 500;
+  }
+  .options-list.horizontal .opt-label {
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 8px 12px;
+    text-align: center;
+    min-width: 80px;
+    font-size: .82rem;
+  }
+
+  /* scale label row */
+  .scale-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: .75rem;
+    color: var(--muted);
+    margin-bottom: 4px;
+    padding: 0 2px;
+  }
+
+  /* ── TEXT / NUMBER INPUTS ── */
+  .q-input {
+    width: 100%;
+    max-width: 220px;
+    padding: 9px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 7px;
+    font-size: .92rem;
+    font-family: var(--font);
+    color: var(--text);
+    background: var(--bg);
+    outline: none;
+    transition: border-color .2s;
+  }
+  .q-input:focus { border-color: var(--accent2); background: #fff; }
+  .q-hint {
+    font-size: .78rem;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  /* ── SECTION HEADER ── */
+  .section-header {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+    color: #fff;
+    border-radius: var(--radius);
+    padding: 20px 28px;
+    margin-bottom: 20px;
+  }
+  .section-header h2 { font-size: 1.25rem; font-weight: 700; }
+  .section-header p  { font-size: .85rem; opacity: .85; margin-top: 6px; line-height: 1.5; }
+
+  /* ── NAVIGATION BUTTONS ── */
+  .nav-row {
+    display: flex;
+    gap: 12px;
+    margin-top: 24px;
+    justify-content: space-between;
+  }
+  .btn {
+    padding: 11px 28px;
+    border-radius: 8px;
+    border: none;
+    font-size: .95rem;
+    font-family: var(--font);
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent2); }
+  .btn-secondary { background: var(--surface); color: var(--accent); border: 1.5px solid var(--accent); }
+  .btn-secondary:hover { background: #EBF5FB; }
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-success:hover { background: #1A7A3A; }
+
+  /* ── VALIDATION ERROR ── */
+  .err-banner {
+    background: #FDEDEC;
+    border: 1.5px solid #F1948A;
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-size: .87rem;
+    color: var(--warn);
+    margin-top: 12px;
+    display: none;
+  }
+
+  /* ── SUMMARY PAGE ── */
+  #page-summary { display: none; }
+  .summary-section {
+    margin-bottom: 18px;
+  }
+  .summary-section h3 {
+    font-size: .85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .07em;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .score-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 10px;
+  }
+  .score-item {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+  .score-item .s-label { font-size: .78rem; color: var(--muted); margin-bottom: 3px; }
+  .score-item .s-value { font-size: 1.2rem; font-weight: 700; color: var(--accent); }
+  .score-item .s-sub   { font-size: .75rem; color: var(--muted); margin-top: 1px; }
+
+  .email-box {
+    background: #EBF5FB;
+    border: 1.5px solid #AED6F1;
+    border-radius: var(--radius);
+    padding: 22px 26px;
+    margin-top: 20px;
+  }
+  .email-box h3 { color: var(--accent); font-size: 1rem; margin-bottom: 8px; }
+  .email-box p  { font-size: .88rem; color: var(--muted); margin-bottom: 14px; line-height: 1.5; }
+  .email-row {
+    display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+  }
+  .email-row input {
+    flex: 1;
+    min-width: 200px;
+    padding: 10px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 7px;
+    font-size: .92rem;
+    font-family: var(--font);
+    outline: none;
+  }
+  .email-row input:focus { border-color: var(--accent2); }
+  .send-status {
+    margin-top: 12px;
+    font-size: .87rem;
+    color: var(--success);
+    display: none;
+  }
+
+  /* ── LOADING ── */
+  #page-loading {
+    display: none;
+    text-align: center;
+    padding: 60px 20px;
+  }
+  .spinner {
+    width: 40px; height: 40px;
+    border: 4px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin .8s linear infinite;
+    margin: 0 auto 16px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── MISC ── */
+  .required-note { font-size: .8rem; color: var(--muted); margin-bottom: 20px; }
+  .required-note span { color: var(--warn); }
+
+  .section-divider {
+    text-align: center;
+    font-size: .75rem;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    color: var(--muted);
+    margin: 24px 0 16px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section-divider::before, .section-divider::after {
+    content: ''; flex: 1; height: 1px; background: var(--border);
+  }
+
+  @media print {
+    header, #step-nav, .nav-row, .email-box { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">🧠</div>
+  <div>
+    <h1>Questionari Clinici — Sclerosi Multipla</h1>
+    <p>Università di Siena / Azienda Ospedaliero-Universitaria Senese</p>
+  </div>
+  <div id="progress-bar-wrap"><div id="progress-bar"></div></div>
+</header>
+
+<main>
+  <!-- STEP NAV -->
+  <div id="step-nav"></div>
+
+  <!-- PAGES -->
+  <div id="page-0"><!-- Patient info --></div>
+  <div id="page-1" style="display:none"><!-- BDI --></div>
+  <div id="page-2" style="display:none"><!-- MFIS --></div>
+  <div id="page-3" style="display:none"><!-- FSS --></div>
+  <div id="page-4" style="display:none"><!-- STAI-1 --></div>
+  <div id="page-5" style="display:none"><!-- STAI-2 --></div>
+  <div id="page-6" style="display:none"><!-- PSQI --></div>
+  <div id="page-7" style="display:none"><!-- MSQoL-54 --></div>
+  <div id="page-summary" style="display:none"><!-- Summary --></div>
+  <div id="page-loading">
+    <div class="spinner"></div>
+    <p style="color:var(--muted)">Elaborazione in corso…</p>
+  </div>
+</main>
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  DATA
+// ═══════════════════════════════════════════════════════
+
+const BDI_QUESTIONS = [
+  { id:'bdi_01', title:'UMORE', opts:[[0,'Non mi sento triste'],[1,'Mi sento triste'],[2,'Sono triste per tutto il tempo e non riesco ad uscirne'],[2,'Sono così triste o infelice che le mie sensazioni sono dolorose'],[3,'Sono così triste o infelice che non riesco a sopportarlo']] },
+  { id:'bdi_02', title:'PESSIMISMO', opts:[[0,'Non sono particolarmente pessimista o scoraggiato per il futuro'],[1,'Mi sento scoraggiato per il futuro'],[2,'Sento che non ho nulla di buono da attendermi'],[2,'Sento che non supererò mai le mie preoccupazioni'],[3,'Sento che il futuro è senza speranza']] },
+  { id:'bdi_03', title:'SENSO DI INSUCCESSO', opts:[[0,'Non avverto alcuna sensazione di insuccesso'],[1,'Sento di aver avuto più insuccesso di una persona normale'],[2,'Sento di aver combinato poco che abbia un certo valore'],[2,'Se guardo la mia vita non riesco a vedere altro che fallimenti'],[3,'Sento di essere un completo fallimento come persona']] },
+  { id:'bdi_04', title:'MANCANZA DI SODDISFAZIONE', opts:[[0,'Non sono particolarmente insoddisfatto'],[1,'Mi sento annoiato per la maggior parte del tempo'],[1,'Non mi divertono più le cose che prima mi piacevano'],[2,'Non c\'è più nulla che mi diverte'],[3,'Sono insoddisfatto di tutto']] },
+  { id:'bdi_05', title:'SENSO DI COLPA', opts:[[0,'Non mi sento particolarmente colpevole'],[1,'Mi sento cattivo o indegno per la maggior parte del tempo'],[2,'Mi sento piuttosto colpevole'],[2,'Mi sento cattivo o indegno quasi sempre'],[3,'Mi sento come se fossi molto cattivo o indegno']] },
+  { id:'bdi_06', title:'SENSO DI PUNIZIONE', opts:[[0,'Non mi sento come se venissi punito'],[1,'Mi sento come se mi stesse accadendo qualcosa di cattivo'],[2,'Mi sento come se venissi punito o che verrò punito'],[3,'Sento che merito di essere punito'],[3,'Voglio essere punito']] },
+  { id:'bdi_07', title:'ODIO PER SE STESSO', opts:[[0,'Non sono insoddisfatto di me stesso'],[1,'Sono insoddisfatto di me stesso'],[1,'Non mi piaccio'],[2,'Sono disgustato di me stesso'],[3,'Mi odio']] },
+  { id:'bdi_08', title:'AUTOACCUSE', opts:[[0,'Non sento di essere più cattivo di chiunque altro'],[1,'Sono molto critico con me stesso per le mie debolezze o i miei errori'],[2,'Mi biasimo per tutto ciò che va male'],[2,'Sento di avere molti gravi difetti']] },
+  { id:'bdi_09', title:'DESIDERI DI AUTOPUNIZIONE', opts:[[0,'Non ho pensieri di farmi male'],[1,'Talvolta penso di farmi male'],[2,'Penso che sarebbe meglio se fossi morto'],[2,'Ho dei piani precisi di suicidio'],[2,'Penso che la mia famiglia andrebbe meglio se fossi morto'],[3,'Mi ucciderei se potessi']] },
+  { id:'bdi_10', title:'PIANTO', opts:[[0,'Non piango più del solito'],[1,'Piango più di quanto facevo abitualmente'],[2,'Piango continuamente. Non riesco a smettere'],[3,'Ero in grado di piangere ma ora non riesco neanche se volessi']] },
+  { id:'bdi_11', title:'IRRITABILITÀ', opts:[[0,'Non sono più irritabile del solito'],[1,'Mi infastidisco o mi irrito più facilmente del solito'],[2,'Mi sento continuamente irritato'],[3,'Non mi irrito più per le cose che prima mi facevano irritare']] },
+  { id:'bdi_12', title:'INTERESSE PER LE ALTRE PERSONE', opts:[[0,'Non ho perso l\'interesse per le altre persone'],[1,'Sono meno interessato del solito alle altre persone'],[2,'Ho perso quasi del tutto il mio interesse per le altre persone'],[3,'Ho perso del tutto il mio interesse per gli altri e non mi interessa nulla di loro']] },
+  { id:'bdi_13', title:'INDECISIONE', opts:[[0,'Prendo le mie decisioni facilmente come prima'],[1,'Ora sono meno sicuro di me stesso e tendo a differire le mie decisioni'],[2,'Non riesco più a prendere decisioni senza aiuto'],[3,'Non riesco più a prendere alcuna decisione']] },
+  { id:'bdi_14', title:'IMMAGINE CORPOREA', opts:[[0,'Non mi sembra di essere peggio del solito'],[1,'Mi preoccupo di sembrare vecchio e meno attraente'],[2,'Sento che il mio aspetto ha subito cambiamenti permanenti che mi rendono meno attraente'],[3,'Sento di essere brutto e di avere un aspetto sgradevole']] },
+  { id:'bdi_15', title:'INIBIZIONE LAVORATIVA', opts:[[0,'Riesco a lavorare bene come prima'],[1,'Mi occorre uno sforzo supplementare per iniziare a fare qualcosa'],[1,'Non riesco a lavorare bene come prima'],[2,'Devo costringermi con forza a fare qualcosa'],[3,'Non riesco a lavorare del tutto']] },
+  { id:'bdi_16', title:'DISTURBI DEL SONNO', opts:[[0,'Dormo come al solito'],[1,'Alla mattina mi sveglio più stanco del solito'],[2,'Mi sveglio una–due ore prima del solito e trovo difficile riaddormentarmi'],[3,'Mi sveglio presto ogni mattina e non riesco a dormire per più di 5 ore']] },
+  { id:'bdi_17', title:'FATICABILITÀ', opts:[[0,'Non sono più stanco del solito'],[1,'Mi stanco più facilmente del solito'],[2,'Mi stanco qualunque cosa faccia'],[3,'Mi sento troppo stanco per fare qualsiasi cosa']] },
+  { id:'bdi_18', title:'PERDITA DELL\'APPETITO', opts:[[0,'Il mio appetito non è peggiorato rispetto al solito'],[1,'Il mio appetito non è buono come al solito'],[2,'Ora il mio appetito è peggiorato'],[3,'Non ho più appetito']] },
+  { id:'bdi_19', title:'PERDITA DEL PESO', opts:[[0,'Non ho perso peso negli ultimi tempi'],[1,'Ho perso più di 2,5 kg'],[2,'Ho perso più di 5 kg'],[3,'Ho perso più di 7,5 kg']] },
+  { id:'bdi_20', title:'PREOCCUPAZIONI SOMATICHE', opts:[[0,'Non sono più preoccupato del solito della mia salute'],[1,'Sono preoccupato di alcuni dolori che avverto o di disturbi di stomaco o della stipsi o di altre sensazioni spiacevoli'],[2,'Sono così preoccupato di come mi sento o di ciò che sento che non riesco quasi a pensare ad altro'],[3,'Sono completamente assorbito da ciò che sento']] },
+  { id:'bdi_21', title:'PERDITA DELLA LIBIDO', opts:[[0,'Non ho notato recenti modificazioni del mio interesse nel sesso'],[1,'Sono meno interessato al sesso rispetto al solito'],[2,'Ora sono molto meno interessato al sesso'],[3,'Ho completamente perso interesse nel sesso']] },
+];
+
+const MFIS_SCALE = [[0,'Mai'],[1,'Raramente'],[2,'Qualche volta'],[3,'Spesso'],[4,'Quasi sempre']];
+const MFIS_QUESTIONS = [
+  'Sono stato/a meno vigile',
+  'Ho avuto difficoltà a prestare attenzione per periodi lunghi di tempo',
+  'Non sono stato/a in grado di pensare in modo lucido',
+  'Sono stato/a maldestro/a e scoordinato/a',
+  'Sono stato/a smemorato/a',
+  'Ho dovuto rallentare la mia attività fisica',
+  'Sono stato/a meno motivato/a a fare qualsiasi cosa richieda uno sforzo fisico',
+  'Sono stato/a meno motivato/a a partecipare ad attività sociali',
+  'Sono stato/a limitato/a nella mia capacità di fare cose fuori casa',
+  'Ho avuto problemi a compiere sforzi fisici per lunghi periodi',
+  'Ho avuto difficoltà a prendere decisioni',
+  'Sono stato/a poco motivato/a nel compiere qualsiasi cosa che richieda di pensare intensamente',
+  'Sento i miei muscoli molto deboli',
+  'Sono stato/a male fisicamente',
+  'Ho avuto problemi a portare a termine compiti che richiedano riflessione',
+  'Ho avuto difficoltà nell\'organizzare i miei pensieri',
+  'Ho avuto maggiori difficoltà del solito a concludere compiti che richiedano uno sforzo fisico',
+  'La mia capacità di ragionamento è risultata piuttosto rallentata',
+  'Ho avuto problemi di concentrazione',
+  'Ho limitato le mie attività fisiche',
+  'Ho avuto necessità di riposarmi più spesso del solito o per periodi più lunghi',
+];
+const MFIS_PHYSICAL    = [4,6,7,10,13,14,17,20,21]; // 1-based
+const MFIS_COGNITIVE   = [1,2,3,5,11,12,15,16,18,19];
+const MFIS_PSYCHOSOCIAL= [8,9];
+
+const FSS_SCALE = [[1,'1 — Per niente'],[2,'2'],[3,'3'],[4,'4'],[5,'5'],[6,'6'],[7,'7 — Moltissimo']];
+const FSS_QUESTIONS = [
+  'Sono meno motivato/a quando sono affaticato/a',
+  'L\'esercizio mi affatica',
+  'Mi affatico facilmente',
+  'La fatica interferisce con la mia efficienza fisica',
+  'La fatica mi causa frequenti problemi',
+  'La fatica mi impedisce l\'attività fisica prolungata',
+  'La fatica interferisce con certi miei impegni e responsabilità',
+  'La fatica è fra i miei 3 sintomi più disabilitanti',
+  'La fatica interferisce con il mio lavoro, la mia famiglia o la mia vita sociale',
+];
+
+const STAI1_SCALE = [[1,'Per nulla'],[2,'Un po\''],[3,'Abbastanza'],[4,'Moltissimo']];
+const STAI1_QUESTIONS = [
+  'Mi sento calmo/a','Mi sento sicuro/a','Sono teso/a','Mi sento sotto pressione',
+  'Mi sento tranquillo/a','Mi sento turbato/a','Sono attualmente preoccupato/a per possibili disgrazie',
+  'Mi sento soddisfatto/a','Mi sento intimorito/a','Mi sento a mio agio','Mi sento sicuro/a di me',
+  'Mi sento nervoso/a','Sono agitato/a','Mi sento indeciso/a','Sono rilassato/a',
+  'Mi sento contento/a','Sono preoccupato/a','Mi sento confuso/a','Mi sento disteso/a','Mi sento bene',
+];
+
+const STAI2_SCALE = [[1,'Quasi mai'],[2,'Qualche volta'],[3,'Spesso'],[4,'Quasi sempre']];
+const STAI2_QUESTIONS = [
+  'Mi sento bene','Mi sento teso/a ed irrequieto/a','Sono soddisfatto/a di me stesso/a',
+  'Vorrei poter essere felice come sembrano esserlo gli altri','Mi sento un/a fallito/a',
+  'Mi sento riposato/a','Sono calmo/a, tranquillo/a e padrone/a di me',
+  'Sento che le difficoltà si accumulano tanto da non poterle superare',
+  'Mi preoccupo troppo di cose che in realtà non hanno importanza','Sono felice',
+  'Mi vengono pensieri negativi','Manco di fiducia in me stesso/a','Mi sento sicuro/a',
+  'Prendo facilmente decisioni','Mi sento inadeguato/a','Sono contento/a',
+  'Pensieri di scarsa importanza mi passano per la mente e mi infastidiscono',
+  'Vivo le delusioni con tanta partecipazione da non potermele togliere dalla testa',
+  'Sono una persona costante','Divento teso/a e turbato/a quando penso alle mie attuali preoccupazioni',
+];
+
+const PSQI_FREQ = [[0,'Mai'],[1,'< 1 volta/sett.'],[2,'1–2 volte/sett.'],[3,'≥ 3 volte/sett.']];
+const PSQI_5_ITEMS = [
+  ['psqi_5a','Non riusciva ad addormentarsi entro 30 minuti da quando era andato/a a letto'],
+  ['psqi_5b','Si svegliava nel mezzo della notte o presto la mattina'],
+  ['psqi_5c','Doveva alzarsi per andare in bagno'],
+  ['psqi_5d','Non riusciva a respirare bene'],
+  ['psqi_5e','Tossiva o russava rumorosamente'],
+  ['psqi_5f','Sentiva caldo'],
+  ['psqi_5g','Sentiva freddo'],
+  ['psqi_5h','Faceva brutti sogni'],
+  ['psqi_5i','Aveva dolore'],
+  ['psqi_5j','Per un\'altra o più ragioni'],
+];
+
+// MSQoL-54 questions (gender-neutral label, gender-specific text handled at render time)
+const MSQOL_BASE_Q = [
+  {n:1,  text:'In generale, direbbe che la sua salute è:', opts:[[1,'Eccellente'],[2,'Molto buona'],[3,'Buona'],[4,'Passabile'],[5,'Scadente']]},
+  {n:2,  text:'Rispetto ad un anno fa, come giudicherebbe, ora, la sua salute in generale?', opts:[[1,'Decisamente migliore'],[2,'Un po\' migliore'],[3,'Più o meno uguale'],[4,'Un po\' peggiore'],[5,'Decisamente peggiore']]},
+  {n:3,  text:'La sua salute la limita attualmente nello svolgimento di attività fisicamente impegnative (correre, sollevare oggetti pesanti, sport faticosi)?', opts:[[1,'Sì, parecchio'],[2,'Sì, parzialmente'],[3,'No, per nulla']]},
+  {n:4,  text:'La sua salute la limita nello svolgimento di attività di moderato impegno fisico (spostare un tavolo, aspirapolvere, bocce, bicicletta)?', opts:[[1,'Sì, parecchio'],[2,'Sì, parzialmente'],[3,'No, per nulla']]},
+  {n:5,  text:'La sua salute la limita nel sollevare o portare le borse della spesa?', opts:[[1,'Sì, parecchio'],[2,'Sì, parzialmente'],[3,'No, per nulla']]},
+  {n:6,  text:'La sua salute la limita nel salire qualche piano di scale?', opts:[[1,'Sì, parecchio'],[2,'Sì, parzialmente'],[3,'No, per nulla']]},
+  {n:7,  text:'La sua salute la limita nel salire un piano di scale?', opts:[[1,'Sì, parecchio'],[2,'Sì, parzialmente'],[3,'No, per nulla']]},
+  {n:8,  text:'La sua salute la limita nel piegarsi, inginocchiarsi o chinarsi?', opts:[[1,'Sì, parecchio'],[2,'Sì, parzialmente'],[3,'No, per nulla']]},
+  {n:9,  text:'La sua salute la limita nel camminare per un chilometro?', opts:[[1,'Sì, parecchio'],[2,'Sì, parzialmente'],[3,'No, per nulla']]},
+  {n:10, text:'La sua salute la limita nel camminare per qualche centinaia di metri?', opts:[[1,'Sì, parecchio'],[2,'Sì, parzialmente'],[3,'No, per nulla']]},
+  {n:11, text:'La sua salute la limita nel camminare per circa cento metri?', opts:[[1,'Sì, parecchio'],[2,'Sì, parzialmente'],[3,'No, per nulla']]},
+  {n:12, text:'La sua salute la limita nel fare il bagno o vestirsi?', opts:[[1,'Sì, parecchio'],[2,'Sì, parzialmente'],[3,'No, per nulla']]},
+  {n:13, text:'Nelle ultime 4 settimane, a causa della sua salute fisica ha ridotto il tempo dedicato al lavoro o ad altre attività?', opts:[[1,'Sì'],[2,'No']]},
+  {n:14, text:'Nelle ultime 4 settimane, a causa della sua salute fisica ha reso meno di quanto avrebbe voluto?', opts:[[1,'Sì'],[2,'No']]},
+  {n:15, text:'Nelle ultime 4 settimane, a causa della sua salute fisica ha dovuto limitare alcuni tipi di lavoro o altre attività?', opts:[[1,'Sì'],[2,'No']]},
+  {n:16, text:'Nelle ultime 4 settimane, a causa della sua salute fisica ha avuto difficoltà nell\'eseguire il lavoro o altre attività?', opts:[[1,'Sì'],[2,'No']]},
+  {n:17, text:'Nelle ultime 4 settimane, a causa del suo stato emotivo ha ridotto il tempo dedicato al lavoro o ad altre attività?', opts:[[1,'Sì'],[2,'No']]},
+  {n:18, text:'Nelle ultime 4 settimane, a causa del suo stato emotivo ha reso meno di quanto avrebbe voluto?', opts:[[1,'Sì'],[2,'No']]},
+  {n:19, text:'Nelle ultime 4 settimane, a causa del suo stato emotivo ha avuto un calo di concentrazione sul lavoro o in altre attività?', opts:[[1,'Sì'],[2,'No']]},
+  {n:20, text:'Nelle ultime 4 settimane, in che misura la sua salute fisica o il suo stato emotivo hanno interferito con le normali attività sociali?', opts:[[1,'Per nulla'],[2,'Leggermente'],[3,'Un po\''],[4,'Molto'],[5,'Moltissimo']]},
+  {n:21, text:'Quanto dolore fisico ha provato nelle ultime 4 settimane?', opts:[[1,'Nessuno'],[2,'Molto lieve'],[3,'Lieve'],[4,'Moderato'],[5,'Forte'],[6,'Molto forte']]},
+  {n:22, text:'Nelle ultime 4 settimane, in che misura il dolore l\'ha ostacolata nel lavoro (sia in casa sia fuori casa)?', opts:[[1,'Per nulla'],[2,'Molto poco'],[3,'Un po\''],[4,'Molto'],[5,'Moltissimo']]},
+  {n:23, text:'Per quanto tempo nelle ultime 4 settimane si è sentito/a vivace e brillante?', opts:[[1,'Sempre'],[2,'Quasi sempre'],[3,'Molto tempo'],[4,'Una parte del tempo'],[5,'Quasi mai'],[6,'Mai']]},
+  {n:24, text:'Per quanto tempo nelle ultime 4 settimane si è sentito/a molto agitato/a?', opts:[[1,'Sempre'],[2,'Quasi sempre'],[3,'Molto tempo'],[4,'Una parte del tempo'],[5,'Quasi mai'],[6,'Mai']]},
+  {n:25, text:'Per quanto tempo nelle ultime 4 settimane si è sentito/a così giù di morale che niente avrebbe potuto tirarla/o su?', opts:[[1,'Sempre'],[2,'Quasi sempre'],[3,'Molto tempo'],[4,'Una parte del tempo'],[5,'Quasi mai'],[6,'Mai']]},
+  {n:26, text:'Per quanto tempo nelle ultime 4 settimane si è sentito/a calmo/a e sereno/a?', opts:[[1,'Sempre'],[2,'Quasi sempre'],[3,'Molto tempo'],[4,'Una parte del tempo'],[5,'Quasi mai'],[6,'Mai']]},
+  {n:27, text:'Per quanto tempo nelle ultime 4 settimane si è sentito/a pieno/a di energia?', opts:[[1,'Sempre'],[2,'Quasi sempre'],[3,'Molto tempo'],[4,'Una parte del tempo'],[5,'Quasi mai'],[6,'Mai']]},
+  {n:28, text:'Per quanto tempo nelle ultime 4 settimane si è sentito/a scoraggiato/a e triste?', opts:[[1,'Sempre'],[2,'Quasi sempre'],[3,'Molto tempo'],[4,'Una parte del tempo'],[5,'Quasi mai'],[6,'Mai']]},
+  {n:29, text:'Per quanto tempo nelle ultime 4 settimane si è sentito/a sfinito/a?', opts:[[1,'Sempre'],[2,'Quasi sempre'],[3,'Molto tempo'],[4,'Una parte del tempo'],[5,'Quasi mai'],[6,'Mai']]},
+  {n:30, text:'Per quanto tempo nelle ultime 4 settimane si è sentito/a felice?', opts:[[1,'Sempre'],[2,'Quasi sempre'],[3,'Molto tempo'],[4,'Una parte del tempo'],[5,'Quasi mai'],[6,'Mai']]},
+  {n:31, text:'Per quanto tempo nelle ultime 4 settimane si è sentito/a stanco/a?', opts:[[1,'Sempre'],[2,'Quasi sempre'],[3,'Molto tempo'],[4,'Una parte del tempo'],[5,'Quasi mai'],[6,'Mai']]},
+  {n:32, text:'Nelle ultime 4 settimane, per quanto tempo la sua salute fisica o il suo stato emotivo hanno interferito nelle sue attività sociali, in famiglia, con gli amici?', opts:[[1,'Sempre'],[2,'Quasi sempre'],[3,'Una parte del tempo'],[4,'Quasi mai'],[5,'Mai']]},
+  {n:33, text:'Mi pare di ammalarmi un po\' più facilmente degli altri.', opts:[[1,'Certamente vero'],[2,'In gran parte vero'],[3,'Non so'],[4,'In gran parte falso'],[5,'Certamente falso']]},
+  {n:34, text:'La mia salute è come quella degli altri.', opts:[[1,'Certamente vero'],[2,'In gran parte vero'],[3,'Non so'],[4,'In gran parte falso'],[5,'Certamente falso']]},
+  {n:35, text:'Mi aspetto che la mia salute andrà peggiorando.', opts:[[1,'Certamente vero'],[2,'In gran parte vero'],[3,'Non so'],[4,'In gran parte falso'],[5,'Certamente falso']]},
+  {n:36, text:'Godo di ottima salute.', opts:[[1,'Certamente vero'],[2,'In gran parte vero'],[3,'Non so'],[4,'In gran parte falso'],[5,'Certamente falso']]},
+  {n:37, text:'Nelle ultime 4 settimane, per quanto tempo si è sentito/a riposato/a al risveglio al mattino?', opts:[[1,'Sempre'],[2,'Quasi sempre'],[3,'Molto tempo'],[4,'Una parte del tempo'],[5,'Quasi mai'],[6,'Mai']]},
+  {n:38, text:'Nelle ultime 4 settimane, per quanto tempo si è sentito/a scoraggiato/a a causa della sua salute?', opts:[[1,'Sempre'],[2,'Quasi sempre'],[3,'Molto tempo'],[4,'Una parte del tempo'],[5,'Quasi mai'],[6,'Mai']]},
+  {n:39, text:'Nelle ultime 4 settimane, per quanto tempo si è sentito/a frustrato/a a causa della sua salute?', opts:[[1,'Sempre'],[2,'Quasi sempre'],[3,'Molto tempo'],[4,'Una parte del tempo'],[5,'Quasi mai'],[6,'Mai']]},
+  {n:40, text:'Nelle ultime 4 settimane, per quanto tempo si è sentito/a preoccupato/a a causa della sua salute?', opts:[[1,'Sempre'],[2,'Quasi sempre'],[3,'Molto tempo'],[4,'Una parte del tempo'],[5,'Quasi mai'],[6,'Mai']]},
+  {n:41, text:'Nelle ultime 4 settimane, per quanto tempo si è sentito/a oppresso/a a causa della sua salute?', opts:[[1,'Sempre'],[2,'Quasi sempre'],[3,'Molto tempo'],[4,'Una parte del tempo'],[5,'Quasi mai'],[6,'Mai']]},
+  {n:42, text:'Nelle ultime 4 settimane, per quanto tempo ha provato difficoltà di concentrazione e di ragionamento?', opts:[[1,'Sempre'],[2,'Quasi sempre'],[3,'Molto tempo'],[4,'Una parte del tempo'],[5,'Quasi mai'],[6,'Mai']]},
+  {n:43, text:'Nelle ultime 4 settimane, per quanto tempo ha trovato difficile mantenere la sua attenzione a lungo durante lo svolgimento di un\'attività?', opts:[[1,'Sempre'],[2,'Quasi sempre'],[3,'Molto tempo'],[4,'Una parte del tempo'],[5,'Quasi mai'],[6,'Mai']]},
+  {n:44, text:'Nelle ultime 4 settimane, per quanto tempo ha avuto difficoltà a ricordare?', opts:[[1,'Sempre'],[2,'Quasi sempre'],[3,'Molto tempo'],[4,'Una parte del tempo'],[5,'Quasi mai'],[6,'Mai']]},
+  {n:45, text:'Nelle ultime 4 settimane, per quanto tempo altre persone (familiari o amici) le hanno fatto notare che ha difficoltà a ricordare e a concentrarsi?', opts:[[1,'Sempre'],[2,'Quasi sempre'],[3,'Molto tempo'],[4,'Una parte del tempo'],[5,'Quasi mai'],[6,'Mai']]},
+  {n:46, text:'Nelle ultime 4 settimane, in che misura la mancanza di stimoli sessuali ha rappresentato un problema per lei?', opts:[[1,'Nessun problema'],[2,'In piccola parte'],[3,'In parte'],[4,'In gran parte']]},
+  // item 47 differs by gender — rendered separately
+  {n:48, text:'Nelle ultime 4 settimane, in che misura la difficoltà nel raggiungere l\'orgasmo ha rappresentato un problema per lei?', opts:[[1,'Nessun problema'],[2,'In piccola parte'],[3,'In parte'],[4,'In gran parte']]},
+  {n:49, text:'Nelle ultime 4 settimane, in che misura la capacità di soddisfare sessualmente il partner ha rappresentato un problema per lei?', opts:[[1,'Nessun problema'],[2,'In piccola parte'],[3,'In parte'],[4,'In gran parte']]},
+  {n:51, text:'Nelle ultime 4 settimane, i disturbi urinari o intestinali le hanno impedito di svolgere le sue normali attività di relazione?', opts:[[1,'Per nulla'],[2,'Leggermente'],[3,'Un po\''],[4,'Molto'],[5,'Moltissimo']]},
+  {n:52, text:'Nelle ultime 4 settimane, in che misura la sua vita è stata compromessa dal dolore fisico?', opts:[[1,'Per nulla'],[2,'Leggermente'],[3,'Un po\''],[4,'Molto'],[5,'Moltissimo']]},
+];
+const MSQOL_Q50_F = {n:50, text:'In generale, qual è stato il suo livello di soddisfazione rispetto alla sua attività sessuale nelle ultime 4 settimane?', opts:[[1,'Molto soddisfatta'],[2,'Abbastanza soddisfatta'],[3,'Né soddisfatta né insoddisfatta'],[4,'Piuttosto insoddisfatta'],[5,'Molto insoddisfatta']]};
+const MSQOL_Q50_M = {n:50, text:'In generale, qual è stato il suo livello di soddisfazione rispetto alla sua attività sessuale nelle ultime 4 settimane?', opts:[[1,'Molto soddisfatto'],[2,'Abbastanza soddisfatto'],[3,'Né soddisfatto né insoddisfatto'],[4,'Piuttosto insoddisfatto'],[5,'Molto insoddisfatto']]};
+const MSQOL_Q47_F = {n:47, text:'Nelle ultime 4 settimane, in che misura l\'insufficiente lubrificazione ha rappresentato un problema per lei?', opts:[[1,'Nessun problema'],[2,'In piccola parte'],[3,'In parte'],[4,'In gran parte']]};
+const MSQOL_Q47_M = {n:47, text:'Nelle ultime 4 settimane, in che misura la difficoltà nell\'avere o nel mantenere un\'erezione ha rappresentato un problema per lei?', opts:[[1,'Nessun problema'],[2,'In piccola parte'],[3,'In parte'],[4,'In gran parte']]};
+const MSQOL_Q53 = {n:53, text:'In termini generali, come giudicherebbe la sua qualità della vita?', opts:[[10,'10 — Migliore qualità della vita possibile'],[9,'9'],[8,'8'],[7,'7'],[6,'6'],[5,'5'],[4,'4'],[3,'3'],[2,'2'],[1,'1'],[0,'0 — Peggiore qualità della vita possibile']]};
+const MSQOL_Q54 = {n:54, text:'Quale dei seguenti termini descrive meglio come si sente se pensa alla sua vita, nel suo insieme?', opts:[[1,'Malissimo'],[2,'Scontento/a'],[3,'In gran parte insoddisfatto/a'],[4,'Tanto soddisfatto/a quanto insoddisfatto/a'],[5,'In gran parte soddisfatto/a'],[6,'Contento/a'],[7,'Benissimo']]};
+
+// ═══════════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════════
+
+const responses = {};
+let currentPage = 0;
+const TOTAL_PAGES = 9; // 0..7 + summary
+
+const STEPS = [
+  'Dati paziente','BDI','MFIS','FSS','STAI-1','STAI-2','PSQI','MSQoL-54','Riepilogo'
+];
+
+// ═══════════════════════════════════════════════════════
+//  RENDER HELPERS
+// ═══════════════════════════════════════════════════════
+
+function radioGroup(name, opts, prefix='') {
+  return opts.map(([val, label], i) =>
+    `<li><label class="opt-label" id="lbl-${prefix}${name}-${i}">
+      <input type="radio" name="${name}" value="${val}" onchange="onRadio('${name}',this)">
+      ${label}
+    </label></li>`
+  ).join('');
+}
+
+function onRadio(name, el) {
+  responses[name] = el.value;
+  document.querySelectorAll(`[name="${name}"]`).forEach(r => {
+    const lbl = r.closest('.opt-label');
+    if (lbl) lbl.classList.toggle('selected', r.checked);
+  });
+}
+
+function qBlock(id, num, text, opts, prefix='') {
+  return `<div class="q-block" id="qb-${id}">
+    <span class="q-num">${num}</span>
+    <p class="q-text">${text}</p>
+    <ul class="options-list">${radioGroup(id, opts, prefix)}</ul>
+  </div>`;
+}
+
+function restoreRadios() {
+  Object.entries(responses).forEach(([name, val]) => {
+    const el = document.querySelector(`[name="${name}"][value="${val}"]`);
+    if (el) {
+      el.checked = true;
+      const lbl = el.closest('.opt-label');
+      if (lbl) lbl.classList.add('selected');
+    }
+  });
+}
+
+// ═══════════════════════════════════════════════════════
+//  PAGE BUILDERS
+// ═══════════════════════════════════════════════════════
+
+function buildPage0() {
+  document.getElementById('page-0').innerHTML = `
+    <div class="section-header">
+      <h2>Dati del paziente</h2>
+      <p>Inserire i propri dati prima di iniziare la compilazione. Tutti i campi sono necessari.</p>
+    </div>
+    <div class="card">
+      <p class="required-note">I campi contrassegnati con <span>*</span> sono obbligatori.</p>
+      <div class="info-grid">
+        <div class="info-field">
+          <label>Cognome <span style="color:var(--warn)">*</span></label>
+          <input type="text" id="pi_cognome" placeholder="Cognome" oninput="responses['pi_cognome']=this.value">
+        </div>
+        <div class="info-field">
+          <label>Nome <span style="color:var(--warn)">*</span></label>
+          <input type="text" id="pi_nome" placeholder="Nome" oninput="responses['pi_nome']=this.value">
+        </div>
+        <div class="info-field">
+          <label>Data di nascita <span style="color:var(--warn)">*</span></label>
+          <input type="date" id="pi_dob" oninput="responses['pi_dob']=this.value">
+        </div>
+        <div class="info-field">
+          <label>ID paziente / Codice studio</label>
+          <input type="text" id="pi_id" placeholder="es. SM-001" oninput="responses['pi_id']=this.value">
+        </div>
+        <div class="info-field">
+          <label>Sesso <span style="color:var(--warn)">*</span></label>
+          <select id="pi_sesso" onchange="responses['pi_sesso']=this.value">
+            <option value="">— Selezionare —</option>
+            <option value="F">Femmina</option>
+            <option value="M">Maschio</option>
+          </select>
+        </div>
+        <div class="info-field">
+          <label>Data compilazione</label>
+          <input type="date" id="pi_date" oninput="responses['pi_date']=this.value">
+        </div>
+      </div>
+      <div class="err-banner" id="err-0">Compilare tutti i campi obbligatori prima di procedere.</div>
+      <div class="nav-row">
+        <span></span>
+        <button class="btn btn-primary" onclick="nextPage()">Avanti →</button>
+      </div>
+    </div>`;
+  // set today's date
+  document.getElementById('pi_date').value = new Date().toISOString().slice(0,10);
+  responses['pi_date'] = document.getElementById('pi_date').value;
+  // restore if navigating back
+  ['pi_cognome','pi_nome','pi_dob','pi_id','pi_sesso','pi_date'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el && responses[id]) el.value = responses[id];
+  });
+}
+
+function buildPage1() {
+  let html = `<div class="section-header">
+    <h2>BDI — Inventario della Depressione di Beck</h2>
+    <p>Per ciascun gruppo di affermazioni scelga quella che descrive meglio come si è sentito/a nel corso delle ultime due settimane, incluso oggi. Se all'interno di un gruppo più affermazioni le sembrano ugualmente adatte, scelga quella con il numero più alto.</p>
+  </div><div class="card">`;
+  BDI_QUESTIONS.forEach((q, i) => {
+    html += qBlock(q.id, i+1, q.title, q.opts);
+  });
+  html += navRow(1);
+  html += `</div>`;
+  document.getElementById('page-1').innerHTML = html;
+  restoreRadios();
+}
+
+function buildPage2() {
+  let html = `<div class="section-header">
+    <h2>MFIS — Scala dell'Impatto della Fatica</h2>
+    <p>La seguente è una lista di affermazioni che descrivono gli effetti della fatica. Indichi quanto la fatica ha inciso su di lei nelle <strong>ultime 4 settimane</strong>.</p>
+  </div><div class="card">`;
+  MFIS_QUESTIONS.forEach((q, i) => {
+    const id = `mfis_${String(i+1).padStart(2,'0')}`;
+    html += qBlock(id, i+1, q, MFIS_SCALE);
+  });
+  html += navRow(2);
+  html += `</div>`;
+  document.getElementById('page-2').innerHTML = html;
+  restoreRadios();
+}
+
+function buildPage3() {
+  let html = `<div class="section-header">
+    <h2>FSS — Fatigue Severity Scale</h2>
+    <p>Di seguito sono riportate alcune affermazioni riguardanti la fatica. Indichi il numero che meglio descrive la sua situazione, da <strong>1 = per niente d'accordo</strong> a <strong>7 = completamente d'accordo</strong>.</p>
+  </div><div class="card">`;
+  FSS_QUESTIONS.forEach((q, i) => {
+    const id = `fss_${String(i+1).padStart(2,'0')}`;
+    html += qBlock(id, i+1, q, FSS_SCALE);
+  });
+  html += navRow(3);
+  html += `</div>`;
+  document.getElementById('page-3').innerHTML = html;
+  restoreRadios();
+}
+
+function buildPage4() {
+  let html = `<div class="section-header">
+    <h2>STAI — Y1 — Ansia di Stato</h2>
+    <p>Di seguito sono riportate alcune affermazioni che si usano per descrivere se stessi. Legga ciascuna affermazione e scelga la risposta che <strong>meglio descrive come si sente adesso, in questo momento</strong>.</p>
+  </div><div class="card">`;
+  STAI1_QUESTIONS.forEach((q, i) => {
+    const id = `stai1_${String(i+1).padStart(2,'0')}`;
+    html += qBlock(id, i+1, q, STAI1_SCALE);
+  });
+  html += navRow(4);
+  html += `</div>`;
+  document.getElementById('page-4').innerHTML = html;
+  restoreRadios();
+}
+
+function buildPage5() {
+  let html = `<div class="section-header">
+    <h2>STAI — Y2 — Ansia di Tratto</h2>
+    <p>Di seguito sono riportate alcune affermazioni che si usano per descrivere se stessi. Legga ciascuna affermazione e scelga la risposta che <strong>descrive come si sente generalmente</strong>.</p>
+  </div><div class="card">`;
+  STAI2_QUESTIONS.forEach((q, i) => {
+    const id = `stai2_${String(i+1).padStart(2,'0')}`;
+    html += qBlock(id, i+1, q, STAI2_SCALE);
+  });
+  html += navRow(5);
+  html += `</div>`;
+  document.getElementById('page-5').innerHTML = html;
+  restoreRadios();
+}
+
+function buildPage6() {
+  let html = `<div class="section-header">
+    <h2>PSQI — Scala di Pittsburgh per la Qualità del Sonno</h2>
+    <p>Le seguenti domande si riferiscono alle sue abitudini di sonno durante <strong>l'ultimo mese</strong>.</p>
+  </div><div class="card">`;
+
+  html += `<div class="q-block">
+    <span class="q-num">1</span>
+    <p class="q-text">A che ora è andato/a a letto? <span style="font-size:.8rem;color:var(--muted)">(es. 23:30)</span></p>
+    <input class="q-input" type="time" id="psqi_1_bedtime" oninput="responses['psqi_1_bedtime']=this.value"
+      value="${responses['psqi_1_bedtime']||''}">
+  </div>`;
+
+  html += `<div class="q-block">
+    <span class="q-num">2</span>
+    <p class="q-text">Quanto tempo (in minuti) ha impiegato ad addormentarsi ogni notte?</p>
+    <input class="q-input" type="number" min="0" max="300" placeholder="minuti" id="psqi_2_latency_minutes"
+      oninput="responses['psqi_2_latency_minutes']=this.value"
+      value="${responses['psqi_2_latency_minutes']||''}">
+  </div>`;
+
+  html += `<div class="q-block">
+    <span class="q-num">3</span>
+    <p class="q-text">A che ora si è risvegliato/a la mattina? <span style="font-size:.8rem;color:var(--muted)">(es. 07:00)</span></p>
+    <input class="q-input" type="time" id="psqi_3_wakeup" oninput="responses['psqi_3_wakeup']=this.value"
+      value="${responses['psqi_3_wakeup']||''}">
+  </div>`;
+
+  html += `<div class="q-block">
+    <span class="q-num">4</span>
+    <p class="q-text">Quante ore ha dormito realmente la notte (possono essere diverse dal numero di ore passate a letto)?</p>
+    <input class="q-input" type="number" min="0" max="24" step="0.5" placeholder="ore" id="psqi_4_sleep_hours"
+      oninput="responses['psqi_4_sleep_hours']=this.value"
+      value="${responses['psqi_4_sleep_hours']||''}">
+  </div>`;
+
+  html += `<div class="q-block">
+    <span class="q-num">5</span>
+    <p class="q-text">Durante l'ultimo mese, quanto spesso ha avuto problemi a dormire per ciascuno dei seguenti motivi?</p>
+    <div style="overflow-x:auto">
+    <table style="width:100%;border-collapse:collapse;font-size:.88rem;margin-top:10px">
+      <thead><tr>
+        <th style="text-align:left;padding:8px 10px;border-bottom:2px solid var(--border);width:55%">Motivo</th>
+        ${PSQI_FREQ.map(([v,l])=>`<th style="padding:8px 6px;border-bottom:2px solid var(--border);text-align:center;font-weight:600">${l}</th>`).join('')}
+      </tr></thead><tbody>
+      ${PSQI_5_ITEMS.map(([id, label]) => `
+        <tr>
+          <td style="padding:9px 10px;border-bottom:1px solid var(--border)">${label}</td>
+          ${PSQI_FREQ.map(([val]) => `
+            <td style="text-align:center;padding:9px 6px;border-bottom:1px solid var(--border)">
+              <input type="radio" name="${id}" value="${val}" onchange="onRadio('${id}',this)"
+                ${responses[id]==String(val)?'checked':''}>
+            </td>`).join('')}
+        </tr>`).join('')}
+      </tbody>
+    </table></div>
+  </div>`;
+
+  html += `<div class="q-block">
+    <span class="q-num">6</span>
+    <p class="q-text">Durante l'ultimo mese, quanto spesso ha assunto farmaci (prescritti o di sua iniziativa) per dormire?</p>
+    <ul class="options-list">${radioGroup('psqi_6', PSQI_FREQ)}</ul>
+  </div>`;
+
+  html += `<div class="q-block">
+    <span class="q-num">7</span>
+    <p class="q-text">Durante l'ultimo mese, quanto spesso ha avuto problemi a stare sveglio/a mentre, per esempio, guidava, mangiava o era impegnato/a in qualche altra attività?</p>
+    <ul class="options-list">${radioGroup('psqi_7', PSQI_FREQ)}</ul>
+  </div>`;
+
+  const enthFreq = [[0,'Nessun problema'],[1,'Solo lievemente'],[2,'Qualche problema'],[3,'Un grosso problema']];
+  html += `<div class="q-block">
+    <span class="q-num">8</span>
+    <p class="q-text">Durante l'ultimo mese, quanto è stato problematico per lei mantenere l'entusiasmo per le cose che faceva?</p>
+    <ul class="options-list">${radioGroup('psqi_8', enthFreq)}</ul>
+  </div>`;
+
+  const qualOpts = [[0,'Molto buona'],[1,'Abbastanza buona'],[2,'Abbastanza cattiva'],[3,'Molto cattiva']];
+  html += `<div class="q-block">
+    <span class="q-num">9</span>
+    <p class="q-text">Durante l'ultimo mese, come valuterebbe complessivamente la qualità del suo sonno?</p>
+    <ul class="options-list">${radioGroup('psqi_9', qualOpts)}</ul>
+  </div>`;
+
+  html += navRow(6);
+  html += `</div>`;
+  document.getElementById('page-6').innerHTML = html;
+  restoreRadios();
+}
+
+function buildPage7() {
+  const sex = responses['pi_sesso'] || 'F';
+  const q47 = sex === 'M' ? MSQOL_Q47_M : MSQOL_Q47_F;
+  const q50 = sex === 'M' ? MSQOL_Q50_M : MSQOL_Q50_F;
+
+  // Build full ordered question list
+  const allQ = [];
+  MSQOL_BASE_Q.forEach(q => {
+    if (q.n === 47) { allQ.push(q47); }
+    else allQ.push(q);
+    if (q.n === 49) { allQ.push(q50); } // insert 50 after 49
+  });
+  // add 53 and 54 at end
+  allQ.push(MSQOL_Q53);
+  allQ.push(MSQOL_Q54);
+
+  const prefix = sex === 'M' ? 'msqolm_' : 'msqolf_';
+
+  let html = `<div class="section-header">
+    <h2>MSQoL-54 — Qualità della Vita nella Sclerosi Multipla</h2>
+    <p>Il questionario intende valutare cosa lei pensa della sua salute e come riesce a svolgere le sue attività consuete nelle <strong>ultime 4 settimane</strong>.</p>
+  </div><div class="card">`;
+
+  allQ.forEach((q, idx) => {
+    const id = `${prefix}${q.n}`;
+    // special: Q53 — 0-10 scale rendered as radios in a row
+    if (q.n === 53) {
+      html += `<div class="q-block" id="qb-${id}">
+        <span class="q-num">${q.n}</span>
+        <p class="q-text">${q.text}</p>
+        <div class="scale-labels"><span>0 — Peggiore</span><span>10 — Migliore</span></div>
+        <ul class="options-list horizontal">${radioGroup(id, q.opts)}</ul>
+      </div>`;
+    } else {
+      html += qBlock(id, q.n, q.text, q.opts, prefix);
+    }
+  });
+
+  html += navRow(7);
+  html += `</div>`;
+  document.getElementById('page-7').innerHTML = html;
+  restoreRadios();
+}
+
+function navRow(pageIdx) {
+  const isLast = pageIdx === 7;
+  return `<div class="err-banner" id="err-${pageIdx}">Rispondere a tutte le domande prima di procedere.</div>
+  <div class="nav-row">
+    <button class="btn btn-secondary" onclick="prevPage()">← Indietro</button>
+    ${isLast
+      ? `<button class="btn btn-success" onclick="finishAll()">✓ Completa e visualizza risultati</button>`
+      : `<button class="btn btn-primary" onclick="nextPage()">Avanti →</button>`}
+  </div>`;
+}
+
+// ═══════════════════════════════════════════════════════
+//  SCORING
+// ═══════════════════════════════════════════════════════
+
+function getInt(key) {
+  const v = responses[key];
+  if (v === undefined || v === '') return null;
+  const n = parseInt(v);
+  return isNaN(n) ? null : n;
+}
+function getFloat(key) {
+  const v = responses[key];
+  if (v === undefined || v === '') return null;
+  const n = parseFloat(String(v).replace(',','.'));
+  return isNaN(n) ? null : n;
+}
+function parseTimeToMinutes(key) {
+  const v = (responses[key]||'').trim();
+  if (!v) return null;
+  const parts = v.split(':');
+  if (parts.length !== 2) return null;
+  const h = parseInt(parts[0]), m = parseInt(parts[1]);
+  if (isNaN(h)||isNaN(m)) return null;
+  return h*60+m;
+}
+
+function scoreBDI() {
+  return BDI_QUESTIONS.reduce((s,q) => s + (getInt(q.id)||0), 0);
+}
+
+function scoreMFIS() {
+  const items = MFIS_QUESTIONS.map((_,i)=>getInt(`mfis_${String(i+1).padStart(2,'0')}`)||0);
+  const sumFor = arr => arr.reduce((s,i)=>s+items[i-1],0);
+  return {
+    physical:    sumFor(MFIS_PHYSICAL),
+    cognitive:   sumFor(MFIS_COGNITIVE),
+    psychosocial:sumFor(MFIS_PSYCHOSOCIAL),
+    total:       items.reduce((a,b)=>a+b,0),
+  };
+}
+
+function scoreFSS() {
+  const items = FSS_QUESTIONS.map((_,i)=>getInt(`fss_${String(i+1).padStart(2,'0')}`));
+  if (items.some(v=>v===null)) return {total:null, mean:null};
+  const total = items.reduce((a,b)=>a+b,0);
+  return {total, mean:(total/items.length).toFixed(2)};
+}
+
+function scorePSQI() {
+  const q2m = getFloat('psqi_2_latency_minutes');
+  const q4h = getFloat('psqi_4_sleep_hours');
+  const bed  = parseTimeToMinutes('psqi_1_bedtime');
+  const wake = parseTimeToMinutes('psqi_3_wakeup');
+
+  const c1 = getInt('psqi_9');
+
+  let q2p = null;
+  if (q2m!==null){ if(q2m<=15)q2p=0; else if(q2m<=30)q2p=1; else if(q2m<=60)q2p=2; else q2p=3; }
+  const q5a = getInt('psqi_5a');
+  let c2 = null;
+  if (q2p!==null && q5a!==null){const s=q2p+q5a; c2=s===0?0:s<=2?1:s<=4?2:3;}
+
+  let c3 = null;
+  if (q4h!==null){ c3=q4h>7?0:q4h>=6?1:q4h>=5?2:3; }
+
+  let c4 = null;
+  if (bed!==null && wake!==null && q4h!==null){
+    let tib = wake - bed; if(tib<=0) tib+=1440;
+    if(tib>0){ const eff=(q4h*60/tib)*100; c4=eff>85?0:eff>=75?1:eff>=65?2:3; }
+  }
+
+  let disturb=0, disturb_ok=true;
+  for(const s of['b','c','d','e','f','g','h','i','j']){
+    const v=getInt(`psqi_5${s}`); if(v===null){disturb_ok=false;}else{disturb+=v;}
+  }
+  const c5=disturb_ok?(disturb===0?0:disturb<=9?1:disturb<=18?2:3):null;
+  const c6=getInt('psqi_6');
+  const q7=getInt('psqi_7'), q8=getInt('psqi_8');
+  let c7=null;
+  if(q7!==null && q8!==null){const s=q7+q8; c7=s===0?0:s<=2?1:s<=4?2:3;}
+
+  const comps={c1,c2,c3,c4,c5,c6,c7};
+  const allOk=Object.values(comps).every(v=>v!==null);
+  const total=allOk?Object.values(comps).reduce((a,b)=>a+b,0):null;
+  return {...comps, total, class:total===null?'—':total>=5?'Sonno cattivo':'Sonno buono'};
+}
+
+function scoreMSQOL(prefix) {
+  function get(n){ return getInt(`${prefix}${n}`); }
+  function recode(n, map){ const v=get(n); return v===null?null:(map[v]??null); }
+  function mean(arr){ const vs=arr.filter(v=>v!==null); return vs.length?+(vs.reduce((a,b)=>a+b,0)/vs.length).toFixed(2):null; }
+
+  const m3p={1:0,2:50,3:100};
+  const m2p={1:0,2:100};
+  const m4r={1:100,2:66.7,3:33.3,4:0};
+  const m5p={1:0,2:25,3:50,4:75,5:100};
+  const m5r={1:100,2:75,3:50,4:25,5:0};
+  const m6p={1:0,2:20,3:40,4:60,5:80,6:100};
+  const m6r={1:100,2:80,3:60,4:40,5:20,6:0};
+  const m7={1:0,2:16.7,3:33.3,4:50,5:66.7,6:83.3,7:100};
+  const mpain21={1:100,2:80,3:60,4:40,5:20,6:0};
+
+  const s = {
+    physical_function: mean([3,4,5,6,7,8,9,10,11,12].map(n=>recode(n,m3p))),
+    role_lim_phys:     mean([13,14,15,16].map(n=>recode(n,m2p))),
+    role_lim_emot:     mean([17,18,19].map(n=>recode(n,m2p))),
+    pain:              mean([recode(21,mpain21),recode(22,m5r),recode(52,m5r)]),
+    emotional_wb:      mean([recode(24,m6p),recode(25,m6p),recode(26,m6r),recode(28,m6p),recode(30,m6r)]),
+    energy:            mean([recode(23,m6r),recode(27,m6r),recode(29,m6p),recode(31,m6p),recode(37,m6r)]),
+    health_perc:       mean([recode(1,m5r),recode(33,m5p),recode(34,m5r),recode(35,m5p),recode(36,m5r)]),
+    social:            mean([recode(20,m5r),recode(32,m5p),recode(51,m5r)]),
+    cognitive:         mean([42,43,44,45].map(n=>recode(n,m6p))),
+    health_distress:   mean([38,39,40,41].map(n=>recode(n,m6p))),
+    sexual_fn:         mean([46,47,48,49].map(n=>recode(n,m4r))),
+    change:            recode(2,m5r),
+    sex_satisf:        recode(50,m5r),
+    qol: mean([ get(53)!==null?get(53)*10:null, recode(54,m7) ]),
+  };
+
+  function comp(wts){ const ok=Object.keys(wts).every(k=>s[k]!==null); return ok?+(Object.entries(wts).reduce((a,[k,w])=>a+s[k]*w,0)).toFixed(2):null; }
+
+  s.physical_composite = comp({physical_function:.17,health_perc:.17,energy:.12,role_lim_phys:.12,pain:.11,sexual_fn:.08,social:.12,health_distress:.11});
+  s.mental_composite   = comp({health_distress:.14,qol:.18,emotional_wb:.29,role_lim_emot:.24,cognitive:.15});
+  return s;
+}
+
+function computeAllScores() {
+  const sex = responses['pi_sesso']||'F';
+  return {
+    bdi:   scoreBDI(),
+    mfis:  scoreMFIS(),
+    fss:   scoreFSS(),
+    psqi:  scorePSQI(),
+    stai1: (()=>{ return ['stai1'].reduce((_,p)=> [...Array(20)].reduce((s,_,i)=>s+(getInt(`stai1_${String(i+1).padStart(2,'0')}`)||0),0),0); })(),
+    stai2: (()=>{ return [...Array(20)].reduce((s,_,i)=>s+(getInt(`stai2_${String(i+1).padStart(2,'0')}`)||0),0); })(),
+    msqol: scoreMSQOL(sex==='M'?'msqolm_':'msqolf_'),
+    sex,
+  };
+}
+
+// ═══════════════════════════════════════════════════════
+//  VALIDATION
+// ═══════════════════════════════════════════════════════
+
+function validatePage(p) {
+  if (p === 0) {
+    return ['pi_cognome','pi_nome','pi_dob','pi_sesso'].every(k => responses[k] && responses[k].trim());
+  }
+  if (p === 1) return BDI_QUESTIONS.every(q => responses[q.id] !== undefined);
+  if (p === 2) return MFIS_QUESTIONS.every((_,i) => responses[`mfis_${String(i+1).padStart(2,'0')}`] !== undefined);
+  if (p === 3) return FSS_QUESTIONS.every((_,i) => responses[`fss_${String(i+1).padStart(2,'0')}`] !== undefined);
+  if (p === 4) return STAI1_QUESTIONS.every((_,i) => responses[`stai1_${String(i+1).padStart(2,'0')}`] !== undefined);
+  if (p === 5) return STAI2_QUESTIONS.every((_,i) => responses[`stai2_${String(i+1).padStart(2,'0')}`] !== undefined);
+  if (p === 6) return true; // PSQI has free-text items, don't block
+  if (p === 7) {
+    const sex = responses['pi_sesso']||'F';
+    const prefix = sex==='M'?'msqolm_':'msqolf_';
+    // Mirror exactly the same allQ build as buildPage7
+    const q47v = sex==='M' ? MSQOL_Q47_M : MSQOL_Q47_F;
+    const q50v = sex==='M' ? MSQOL_Q50_M : MSQOL_Q50_F;
+    const allQv = [];
+    MSQOL_BASE_Q.forEach(q => {
+      if (q.n === 47) { allQv.push(q47v); } else allQv.push(q);
+      if (q.n === 49) { allQv.push(q50v); }
+    });
+    allQv.push(MSQOL_Q53);
+    allQv.push(MSQOL_Q54);
+    return allQv.every(q => {
+      const key = prefix + q.n;
+      return responses[key] !== undefined && responses[key] !== '';
+    });
+  }
+  return true;
+}
+
+// ═══════════════════════════════════════════════════════
+//  NAVIGATION
+// ═══════════════════════════════════════════════════════
+
+function showPage(p) {
+  for (let i = 0; i <= 7; i++) {
+    const el = document.getElementById(`page-${i}`);
+    if (el) el.style.display = i === p ? 'block' : 'none';
+  }
+  document.getElementById('page-summary').style.display = p === 8 ? 'block' : 'none';
+  currentPage = p;
+  updateStepNav();
+  updateProgress();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function nextPage() {
+  const err = document.getElementById(`err-${currentPage}`);
+  if (!validatePage(currentPage)) {
+    if (err) { err.style.display='block'; setTimeout(()=>err.style.display='none',4000); }
+    return;
+  }
+  if (err) err.style.display='none';
+
+  const next = currentPage + 1;
+  // Build each page on demand (lazy)
+  if (next === 1) buildPage1();
+  else if (next === 2) buildPage2();
+  else if (next === 3) buildPage3();
+  else if (next === 4) buildPage4();
+  else if (next === 5) buildPage5();
+  else if (next === 6) buildPage6();
+  else if (next === 7) buildPage7();
+
+  // Mark step as done
+  document.getElementById(`step-${currentPage}`)?.classList.add('done');
+  showPage(next);
+}
+
+function prevPage() {
+  if (currentPage > 0) showPage(currentPage - 1);
+}
+
+function finishAll() {
+  const err = document.getElementById(`err-7`);
+  if (!validatePage(7)) {
+    if (err) { err.style.display='block'; setTimeout(()=>err.style.display='none',5000); }
+    return;
+  }
+  document.getElementById(`step-7`)?.classList.add('done');
+  buildSummary();
+  showPage(8);
+}
+
+// ═══════════════════════════════════════════════════════
+//  STEP NAV
+// ═══════════════════════════════════════════════════════
+
+function buildStepNav() {
+  const nav = document.getElementById('step-nav');
+  nav.innerHTML = STEPS.map((label, i) =>
+    `<button class="step-btn${i===0?' active':''}" id="step-${i}" onclick="jumpTo(${i})">${label}</button>`
+  ).join('');
+}
+
+function jumpTo(p) {
+  if (p > currentPage) return; // can only go back
+  showPage(p);
+}
+
+function updateStepNav() {
+  STEPS.forEach((_, i) => {
+    const btn = document.getElementById(`step-${i}`);
+    if (!btn) return;
+    btn.classList.toggle('active', i === currentPage);
+    if (i < currentPage) btn.classList.add('done');
+  });
+}
+
+function updateProgress() {
+  const pct = (currentPage / (TOTAL_PAGES - 1)) * 100;
+  document.getElementById('progress-bar').style.width = pct + '%';
+}
+
+// ═══════════════════════════════════════════════════════
+//  SUMMARY
+// ═══════════════════════════════════════════════════════
+
+function scoreCard(label, value, sub='') {
+  const disp = value === null || value === undefined ? '—' : value;
+  return `<div class="score-item"><div class="s-label">${label}</div><div class="s-value">${disp}</div>${sub?`<div class="s-sub">${sub}</div>`:''}</div>`;
+}
+
+function buildSummary() {
+  const sc = computeAllScores();
+  const pt = `${responses['pi_nome']||''} ${responses['pi_cognome']||''}`.trim();
+  const dob = responses['pi_dob']||'—';
+  const date = responses['pi_date']||new Date().toISOString().slice(0,10);
+  const pid = responses['pi_id']||'—';
+  const sexLabel = sc.sex==='M'?'Maschio':'Femmina';
+
+  let html = `<div class="section-header">
+    <h2>Riepilogo punteggi</h2>
+    <p>Completato il ${date} — Paziente: <strong>${pt || '—'}</strong> | DoB: ${dob} | Sesso: ${sexLabel} | ID: ${pid}</p>
+  </div>`;
+
+  // BDI
+  html += `<div class="card">
+    <div class="card-title">BDI — Inventario della Depressione di Beck</div>
+    <div class="card-sub">Range: 0–63. ≤9 assente; 10–18 lieve-moderata; 19–29 moderata-grave; ≥30 grave</div>
+    <div class="score-grid">${scoreCard('Punteggio totale', sc.bdi)}</div>
+  </div>`;
+
+  // MFIS
+  html += `<div class="card">
+    <div class="card-title">MFIS — Scala dell'Impatto della Fatica</div>
+    <div class="card-sub">Punteggio totale 0–84; subscale: fisica 0–36, cognitiva 0–40, psicosociale 0–8. Valori alti = maggiore impatto.</div>
+    <div class="score-grid">
+      ${scoreCard('Subscala fisica', sc.mfis.physical, '0–36')}
+      ${scoreCard('Subscala cognitiva', sc.mfis.cognitive, '0–40')}
+      ${scoreCard('Subscala psicosociale', sc.mfis.psychosocial, '0–8')}
+      ${scoreCard('Punteggio totale', sc.mfis.total, '0–84')}
+    </div>
+  </div>`;
+
+  // FSS
+  html += `<div class="card">
+    <div class="card-title">FSS — Fatigue Severity Scale</div>
+    <div class="card-sub">Media degli item. Soglia clinica: ≥4 = fatica significativa.</div>
+    <div class="score-grid">
+      ${scoreCard('Totale', sc.fss.total, '9–63')}
+      ${scoreCard('Media', sc.fss.mean)}
+    </div>
+  </div>`;
+
+  // STAI
+  html += `<div class="card">
+    <div class="card-title">STAI-Y — Ansia di Stato e di Tratto</div>
+    <div class="card-sub">Punteggio grezzo (somma delle risposte selezionate). Range 20–80 per ciascuna scala.</div>
+    <div class="score-grid">
+      ${scoreCard('STAI-Y1 (Stato)', sc.stai1)}
+      ${scoreCard('STAI-Y2 (Tratto)', sc.stai2)}
+    </div>
+  </div>`;
+
+  // PSQI
+  const ps = sc.psqi;
+  html += `<div class="card">
+    <div class="card-title">PSQI — Qualità del Sonno di Pittsburgh</div>
+    <div class="card-sub">Punteggio totale &gt;5 = sonno cattivo.</div>
+    <div class="score-grid">
+      ${scoreCard('C1 — Qualità soggettiva', ps.c1)}
+      ${scoreCard('C2 — Latenza del sonno', ps.c2)}
+      ${scoreCard('C3 — Durata del sonno', ps.c3)}
+      ${scoreCard('C4 — Efficacia abituale', ps.c4)}
+      ${scoreCard('C5 — Disturbi del sonno', ps.c5)}
+      ${scoreCard('C6 — Farmaci per dormire', ps.c6)}
+      ${scoreCard('C7 — Disfunzioni diurne', ps.c7)}
+      ${scoreCard('Punteggio totale', ps.total, ps.class)}
+    </div>
+  </div>`;
+
+  // MSQoL
+  const ms = sc.msqol;
+  function fmt(v){ return v===null?'—':v; }
+  html += `<div class="card">
+    <div class="card-title">MSQoL-54 — Qualità della Vita (${sexLabel})</div>
+    <div class="card-sub">Scale trasformate 0–100 (punteggio alto = migliore qualità di vita).</div>
+    <div class="score-grid">
+      ${scoreCard('Funz. fisica', fmt(ms.physical_function))}
+      ${scoreCard('Lim. ruolo — fisica', fmt(ms.role_lim_phys))}
+      ${scoreCard('Lim. ruolo — emotiva', fmt(ms.role_lim_emot))}
+      ${scoreCard('Dolore', fmt(ms.pain))}
+      ${scoreCard('Benessere emotivo', fmt(ms.emotional_wb))}
+      ${scoreCard('Energia / Fatica', fmt(ms.energy))}
+      ${scoreCard('Percezione salute', fmt(ms.health_perc))}
+      ${scoreCard('Funz. sociale', fmt(ms.social))}
+      ${scoreCard('Funz. cognitiva', fmt(ms.cognitive))}
+      ${scoreCard('Disagio per salute', fmt(ms.health_distress))}
+      ${scoreCard('Funz. sessuale', fmt(ms.sexual_fn))}
+      ${scoreCard('Qualità della vita', fmt(ms.qol))}
+      ${scoreCard('Cambiamento salute', fmt(ms.change))}
+    </div>
+    <div style="margin-top:16px" class="score-grid">
+      ${scoreCard('Composito Fisico', fmt(ms.physical_composite), 'Physical composite')}
+      ${scoreCard('Composito Mentale', fmt(ms.mental_composite), 'Mental composite')}
+    </div>
+  </div>`;
+
+  // Send via Formspree
+  html += `<div class="email-box">
+    <h3>📧 Invia i risultati al medico</h3>
+    <p>Inserisci il tuo indirizzo email e premi <strong>Invia</strong>. I risultati arriveranno direttamente al medico.</p>
+    <div class="email-row">
+      <input type="email" id="patient-email" placeholder="La tua email (facoltativa, per ricevere una copia)" value="">
+      <button class="btn btn-primary" id="send-btn" onclick="submitToFormspree()">✉ Invia risultati</button>
+    </div>
+    <div class="send-status" id="send-status"></div>
+  </div>
+
+  <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
+    <button class="btn btn-secondary" onclick="downloadJSON()">⬇ Scarica JSON</button>
+    <button class="btn btn-secondary" onclick="window.print()">🖨 Stampa</button>
+    <button class="btn btn-secondary" onclick="showPage(0)">↩ Ricomincia</button>
+  </div>`;
+
+  document.getElementById('page-summary').innerHTML = html;
+}
+
+function buildEmailBody() {
+  const sc = computeAllScores();
+  const pt = `${responses['pi_nome']||''} ${responses['pi_cognome']||''}`.trim();
+  const dob = responses['pi_dob']||'—';
+  const date = responses['pi_date']||'—';
+  const pid = responses['pi_id']||'—';
+  const ms = sc.msqol;
+  function fmt(v){ return v===null?'n.d.':v; }
+
+  return `Questionari Clinici SM — Risultati
+Paziente: ${pt}
+Data di nascita: ${dob}
+ID: ${pid}
+Data compilazione: ${date}
+Sesso: ${sc.sex==='M'?'Maschio':'Femmina'}
+
+--- BDI ---
+Totale: ${sc.bdi}
+
+--- MFIS ---
+Fisica: ${sc.mfis.physical}
+Cognitiva: ${sc.mfis.cognitive}
+Psicosociale: ${sc.mfis.psychosocial}
+Totale: ${sc.mfis.total}
+
+--- FSS ---
+Totale: ${sc.fss.total}
+Media: ${sc.fss.mean}
+
+--- STAI ---
+STAI-Y1 (Stato): ${sc.stai1}
+STAI-Y2 (Tratto): ${sc.stai2}
+
+--- PSQI ---
+C1: ${fmt(sc.psqi.c1)}  C2: ${fmt(sc.psqi.c2)}  C3: ${fmt(sc.psqi.c3)}  C4: ${fmt(sc.psqi.c4)}
+C5: ${fmt(sc.psqi.c5)}  C6: ${fmt(sc.psqi.c6)}  C7: ${fmt(sc.psqi.c7)}
+Totale: ${fmt(sc.psqi.total)} (${sc.psqi.class})
+
+--- MSQoL-54 ---
+Funz. fisica: ${fmt(ms.physical_function)}
+Lim. ruolo (fisica): ${fmt(ms.role_lim_phys)}
+Lim. ruolo (emotiva): ${fmt(ms.role_lim_emot)}
+Dolore: ${fmt(ms.pain)}
+Benessere emotivo: ${fmt(ms.emotional_wb)}
+Energia/Fatica: ${fmt(ms.energy)}
+Percezione salute: ${fmt(ms.health_perc)}
+Funz. sociale: ${fmt(ms.social)}
+Funz. cognitiva: ${fmt(ms.cognitive)}
+Disagio per salute: ${fmt(ms.health_distress)}
+Funz. sessuale: ${fmt(ms.sexual_fn)}
+Qualità della vita: ${fmt(ms.qol)}
+Composito Fisico: ${fmt(ms.physical_composite)}
+Composito Mentale: ${fmt(ms.mental_composite)}
+
+---
+Inviato automaticamente dal sistema di questionari SM.`;
+}
+
+async function submitToFormspree() {
+  const btn = document.getElementById('send-btn');
+  const status = document.getElementById('send-status');
+  const patientEmail = document.getElementById('patient-email').value.trim();
+
+  btn.disabled = true;
+  btn.textContent = 'Invio in corso…';
+  status.style.display = 'none';
+
+  const body = buildEmailBody();
+  const pt = `${responses['pi_nome']||''} ${responses['pi_cognome']||''}`.trim();
+
+  const payload = {
+    _subject: `Questionari SM — ${pt} — ${responses['pi_date']||''}`,
+    _replyto: patientEmail || 'noreply@questionari-sm.it',
+    paziente: pt,
+    data_nascita: responses['pi_dob'] || '—',
+    id_paziente: responses['pi_id'] || '—',
+    sesso: responses['pi_sesso'] === 'M' ? 'Maschio' : 'Femmina',
+    data_compilazione: responses['pi_date'] || '—',
+    risultati: body,
+  };
+
+  try {
+    const res = await fetch('https://formspree.io/f/mwvdpqrz', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const json = await res.json();
+    if (res.ok) {
+      status.style.color = 'var(--success)';
+      status.textContent = '✓ Risultati inviati con successo! Il medico li riceverà a breve.';
+      status.style.display = 'block';
+      btn.textContent = '✓ Inviato';
+      btn.style.background = 'var(--success)';
+    } else {
+      throw new Error(json.error || 'Errore sconosciuto');
+    }
+  } catch (err) {
+    status.style.color = 'var(--warn)';
+    status.textContent = '✗ Invio fallito: ' + err.message + '. Prova a scaricare il JSON e inviarlo manualmente.';
+    status.style.display = 'block';
+    btn.disabled = false;
+    btn.textContent = '✉ Riprova';
+  }
+}
+
+function downloadJSON() {
+  const sc = computeAllScores();
+  const payload = {
+    patient: {
+      cognome: responses['pi_cognome']||'',
+      nome: responses['pi_nome']||'',
+      dob: responses['pi_dob']||'',
+      sesso: responses['pi_sesso']||'',
+      id: responses['pi_id']||'',
+      date: responses['pi_date']||'',
+    },
+    scores: {
+      BDI_total: sc.bdi,
+      MFIS_physical: sc.mfis.physical,
+      MFIS_cognitive: sc.mfis.cognitive,
+      MFIS_psychosocial: sc.mfis.psychosocial,
+      MFIS_total: sc.mfis.total,
+      FSS_total: sc.fss.total,
+      FSS_mean: sc.fss.mean,
+      STAI1_raw: sc.stai1,
+      STAI2_raw: sc.stai2,
+      PSQI: sc.psqi,
+      MSQoL54: sc.msqol,
+    },
+    raw_responses: responses,
+    timestamp: new Date().toISOString(),
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const pt = `${responses['pi_nome']||'paziente'}_${responses['pi_cognome']||''}`.replace(/\s+/g,'_');
+  a.href = url; a.download = `questionari_SM_${pt}_${responses['pi_date']||'nodate'}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ═══════════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════════
+
+buildStepNav();
+buildPage0();
+updateProgress();
+</script>
+</body>
+</html>
